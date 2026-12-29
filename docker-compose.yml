@@ -1,0 +1,57 @@
+services:
+  lifekit-dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - npm_token
+    image: lifekit-dashboard:local
+    container_name: lifekit-dashboard
+    restart: unless-stopped
+    # Platform contract declaration (lifekit-stack docs/platform-contract.md;
+    # scripts/platform-contract.py is the label reference). Mirrors the
+    # deployed declaration in deploy/docker-compose.dashboard.yml, which is
+    # what the deploy's checker run actually gates on.
+    labels:
+      lifekit.contract: "v1"
+      lifekit.contract.port: "8080"
+      lifekit.contract.health: /healthz
+      lifekit.contract.ready: /readyz
+      lifekit.contract.metrics: /metrics
+      # Reached through the box's edge (tailscale serve today, Traefik later),
+      # never a public bind; the loopback port below is that edge's upstream.
+      lifekit.contract.ingress: edge
+      lifekit.contract.service: lifekit-dashboard
+    # Loopback-only — Tailscale serve handles external exposure.
+    ports:
+      - "127.0.0.1:18800:8080"
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      # Web push stays off unless all three are exported in the shell.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+    # The fleet publisher's summary directory, read-only. The publisher was
+    # retired (lifekit-stack PR #1156), so nothing writes it now. The named
+    # volume holds the push subscriptions.
+    volumes:
+      - /var/lib/lifekit-fleet:/var/lib/lifekit-fleet:ro
+      - dashboard-push:/var/lib/lifekit-dashboard
+      # The proposal box's relay key, read-only; absent = "relay not configured".
+      - ${LIFEKIT_SECRETS_DIR:-/srv/lifekit-secrets}/dashboard-relay:/run/lifekit/dashboard-relay:ro
+    # Non-root: the image's built-in app user (see Dockerfile `USER $APP_UID`).
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp
+
+volumes:
+  dashboard-push:
+
+secrets:
+  npm_token:
+    environment: NODE_AUTH_TOKEN

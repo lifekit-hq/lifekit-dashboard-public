@@ -1,0 +1,64 @@
+{
+  "generated_epoch": 1000000,
+  "status_page": {
+    "schema": "fleet-status-page.v1",
+    "generated_epoch": 1000000,
+    "stalled": [],
+    "stalled_sources": {
+      "backlog": {"read": true, "reason": null},
+      "github": {"read": true, "reason": null},
+      "a2a": {"read": false, "reason": "no relay or session records reachable"},
+      "scout": {"read": false, "reason": "FLEET_SCOUT_STATE is not set"},
+      "shape": {"read": true, "reason": null, "open": 0}
+    },
+    "items": [
+      {
+        "id": "finance-db:thesis-revision/aaaa1111",
+        "source": "finance",
+        "kind": "thesis-revision",
+        "title": "V: Promote thesis revision to decide",
+        "owner": "finance",
+        "class": "finance",
+        "store": "finance-db",
+        "ref": "thesis-revision/aaaa1111",
+        "since": 827200,
+        "acceptance": "The revision is confirmed or rejected by 2026-11-29"
+      },
+      
+      {
+        "id": "doc-door:69b56aeacdada008",
+        "source": "doc-door",
+        "kind": "document",
+        "title": "Trading terms and conditions v6.2.0",
+        "owner": "reader",
+        "class": "life",
+        "store": "doc-door",
+        "ref": "69b56aeacdada008",
+        "since": 913600,
+        "acceptance": "the original is filed in its Drive subject folder",
+        "origin": "mail",
+        "state": "drive-pending"
+      },
+      {
+        "id": "jobq:job-42",
+        "source": "jobq",
+        "kind": "research",
+        "title": "Summarise the week's filings",
+        "owner": "scout",
+        "class": "dev",
+        "store": "jobq",
+        "ref": "job-42",
+        "since": 999400,
+        "stage": "queued",
+        "state": "submitted"
+      }
+    ],
+    "item_sources": {
+      "finance": {"read": true, "reason": null},
+      "needs_you": {"read": false, "reason": "needs-you ledger missing"},
+      "jobq": {"read": true, "reason": null},
+      "doc_door": {"read": true, "reason": null}
+    },
+    "errors": []
+  }
+}

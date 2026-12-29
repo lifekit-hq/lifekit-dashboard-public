@@ -1,0 +1,31 @@
+# Dependabot for the @lifekit-hq scope (lifekit-common's published packages).
+# The packages come from GitHub Packages, so Dependabot needs its own token:
+# set DEPENDABOT_GH_PACKAGES_TOKEN (read:packages) in repo Settings > Secrets >
+# Dependabot, else the npm update cannot resolve them.
+# Only @lifekit-hq/* is covered, in one group across all update types, so a
+# lifekit-common release is one PR (the family must move together) and a major
+# is not split from its siblings. Patch and minor PRs merge themselves through
+# dependabot-automerge.yml once CI is green; majors stay open.
+version: 2
+registries:
+  github-npm:
+    type: npm-registry
+    url: https://npm.pkg.github.com
+    token: ${{ secrets.DEPENDABOT_GH_PACKAGES_TOKEN }}
+
+updates:
+  - package-ecosystem: npm
+    directory: /frontend
+    registries:
+      - github-npm
+    schedule:
+      interval: daily
+    allow:
+      - dependency-name: "@lifekit-hq/*"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "chore(frontend)"
+    groups:
+      lifekit-hq:
+        patterns:
+          - "@lifekit-hq/*"

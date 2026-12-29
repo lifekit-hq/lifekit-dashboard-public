@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# The verify gate DevClaw runs after a session (AGENTS.md "Mandatory gates"):
+# backend test + format, frontend build + unit + lint, then the Playwright
+# behaviour suite and the route scan.
+#
+# DEVCLAW_DOCS_ONLY=1 (exported by the DevClaw engine when the branch's whole
+# diff is documentation) skips ONLY the browser steps. Everything else still
+# runs, and CI is unchanged: it never calls this script.
+#
+# The pixel baselines are the one gate this script cannot run: they are the
+# Linux x64 renders of GitHub's ubuntu-latest image and are rendered there by
+# the Update screen baselines workflow, never on a session host (see
+# docs/DEVCLAW.md and lifekit-common docs/SCREEN-BASELINES.md).
+#
+# Needs NODE_AUTH_TOKEN exported (@lifekit-hq/* come from GitHub Packages).
+set -euo pipefail
+
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+echo "==> backend: test"
+(cd backend && dotnet test --verbosity minimal)
+
+echo "==> backend: format check"
+(cd backend && dotnet format LifekitDashboard.sln --verify-no-changes)
+
+echo "==> frontend: install, build, unit tests, lint"
+(
+  cd frontend
+  npm install --silent
+  npm run build
+  npm test
+  npm run lint
+)
+
+if [[ "${DEVCLAW_DOCS_ONLY:-}" == "1" ]]; then
+  echo "==> SKIPPED browser e2e + route scan (Playwright): DEVCLAW_DOCS_ONLY=1, the diff is documentation only"
+else
+  echo "==> frontend: browser e2e (Playwright)"
+  (
+    cd frontend
+    npx playwright install chromium
+    npx playwright test --reporter=json
+  )
+
+  echo "==> frontend: route scan (design judge + axe)"
+  (
+    cd frontend
+    # The judge launches a Chromium of its own, and this container's kernel
+    # namespaces cannot carry its sandbox. lifekit-common's ROUTE-SCAN.md names
+    # IMPECCABLE_BROWSER as the escape hatch; an exported value always wins, so
+    # a host that needs none is unaffected. CI sets neither.
+    if [[ -z "${IMPECCABLE_BROWSER:-}" ]]; then
+      IMPECCABLE_CHROMIUM="$(node -e "console.log(require('@playwright/test').chromium.executablePath())")"
+      export IMPECCABLE_CHROMIUM
+      export IMPECCABLE_BROWSER="$root/.devclaw/chromium-no-sandbox"
+    fi
+    npm run test:routes
+  )
+fi
+
+echo "==> verify OK (the pixel baselines are rendered and compared on CI only)"

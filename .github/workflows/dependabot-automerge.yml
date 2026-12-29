@@ -1,0 +1,52 @@
+name: Dependabot auto-merge
+
+# Patch + minor dependency updates merge themselves once CI is green; majors
+# and red PRs stay open. This repo is private on the free plan, where GitHub's
+# native auto-merge is unavailable — so the job polls the PR's other checks
+# itself (excluding this job, which would otherwise deadlock on it) and merges
+# directly when they pass. Runs on ubuntu-latest so it never queues behind a
+# runner another job holds.
+on: pull_request
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  automerge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    if: github.actor == 'dependabot[bot]'
+    steps:
+      - name: Fetch update metadata
+        id: meta
+        uses: dependabot/fetch-metadata@v2
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Wait for other checks, then merge patch/minor updates
+        if: steps.meta.outputs.update-type == 'version-update:semver-patch' || steps.meta.outputs.update-type == 'version-update:semver-minor'
+        run: |
+          for i in $(seq 1 55); do
+            states=$(gh pr view "$PR_URL" --json statusCheckRollup \
+              -q '[.statusCheckRollup[] | select(.name != "automerge") | (.conclusion // .status // "PENDING")] | join(" ")')
+            echo "checks: ${states:-<none yet>}"
+            case "$states" in
+              *FAILURE*|*ERROR*|*CANCELLED*|*TIMED_OUT*|*ACTION_REQUIRED*)
+                echo "a check failed — leaving the PR open"; exit 1 ;;
+            esac
+            if [ -n "$states" ] && ! printf '%s' "$states" | grep -qE 'QUEUED|IN_PROGRESS|PENDING|EXPECTED'; then
+              gh pr merge --squash "$PR_URL"
+              exit 0
+            fi
+            # No checks at all after 2 minutes → nothing gates this PR; merge.
+            if [ -z "$states" ] && [ "$i" -ge 4 ]; then
+              gh pr merge --squash "$PR_URL"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "timed out waiting for checks"; exit 1
+        env:
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

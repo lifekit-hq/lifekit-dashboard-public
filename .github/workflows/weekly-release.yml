@@ -1,0 +1,40 @@
+name: Weekly Release
+
+# Cuts a release once a week by merging the Release Please PR that accumulates on main.
+# Release Please keeps that PR current on every merge; this job just lands it on a cadence.
+# No releasable commits since the last release → no PR → the job no-ops.
+#
+# Delegates to the lifekit-hq/.github reusable template, which merges with the release-bot
+# app token — a real push to main that fires release-please.yml's own push trigger, so no
+# explicit dispatch back to it is needed. The app token's push to the release branch also
+# triggers this repo's normal pull_request CI on it, and the template waits for those checks
+# before merging, so the merge is still gated on green CI without a separate CI job here.
+#
+# Deliberately does NOT dispatch deploy.yml: the release merge is a push to main,
+# so deploy.yml deploys it after CI passes, like any other merge (see AGENTS.md
+# divergences + deploy.yml header).
+
+on:
+  schedule:
+    - cron: "7 0 * * 1" # Mondays 00:07 UTC, off the top of the hour to avoid GitHub's :00 schedule pile-up
+  workflow_dispatch: # manual "release now"
+
+# Least privilege: each job declares its own.
+permissions: {}
+
+concurrency:
+  group: weekly-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    # GitHub-hosted runner: the repository is public, so no self-hosted runner takes its jobs.
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: lifekit-hq/.github/.github/workflows/weekly-release.yml@v1
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      runner: '["ubuntu-latest"]'
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

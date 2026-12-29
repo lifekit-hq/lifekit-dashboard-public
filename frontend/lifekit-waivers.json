@@ -1,0 +1,10 @@
+{
+  "waivers": [
+    {
+      "rule": "version-lag",
+      "path": "package.json",
+      "reason": "The @lifekit-hq packages are on 6.0.0 and 7.0.0 is out; the move to the 7.x line has no task yet. Delete this waiver in the change that makes it.",
+      "expires": "2027-03-20"
+    }
+  ]
+}

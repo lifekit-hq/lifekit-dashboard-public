@@ -1,0 +1,453 @@
+{
+  "schema": "fm-secondmate-home-summary.v1",
+  "generated_epoch": 1000000,
+  "published_epoch": 1000030,
+  "valid": false,
+  "reason": "firstmate: in-flight backlog item has no child metadata: records-review-exec",
+  "homes": [
+    {
+      "id": "fm-vps",
+      "path": "/homes/fm-vps",
+      "published": true,
+      "valid": true,
+      "reason": null,
+      "generated_epoch": 1000010,
+      "state": "running",
+      "counts": {
+        "holds": 2
+      },
+      "invalidity": null
+    },
+    {
+      "id": "firstmate",
+      "path": "/homes/firstmate",
+      "published": true,
+      "valid": false,
+      "reason": "in-flight backlog item has no child metadata: records-review-exec",
+      "generated_epoch": 999000,
+      "state": "running",
+      "counts": {
+        "holds": 1
+      },
+      "invalidity": {
+        "kind": "missing_child",
+        "ids": [
+          "records-review-exec"
+        ]
+      }
+    },
+    {
+      "id": "pc",
+      "path": null,
+      "published": true,
+      "remote": true,
+      "valid": true,
+      "reason": null,
+      "last_seen_epoch": 999700,
+      "state": "idle"
+    }
+  ],
+  "active_children": [
+    {
+      "id": "living-status-page",
+      "home_id": "fm-vps",
+      "state": "working",
+      "repo": "lifekit-dashboard",
+      "name": "Ship: living status page",
+      "since_epoch": 999400
+    },
+    {
+      "id": "records-review-exec",
+      "home_id": "firstmate",
+      "state": "working",
+      "repo": "memory",
+      "name": "Scout: records review",
+      "since_epoch": 998800
+    }
+  ],
+  "decisions_open": [
+    {
+      "id": "vault-minimum-set",
+      "home_id": "fm-vps",
+      "summary": "Cut PLAN.md and keep the snapshot?",
+      "project": "memory",
+      "ask": {
+        "question": "Cut PLAN.md to its invariants and keep the ChatGPT snapshot?",
+        "options": [
+          {
+            "id": "all",
+            "label": "Cut PLAN.md, keep the snapshot",
+            "recommended": true
+          },
+          {
+            "id": "none",
+            "label": "Leave both"
+          }
+        ],
+        "free_text_allowed": true
+      }
+    }
+  ],
+  "landed": [
+    {
+      "id": "fleet-status-data",
+      "home_id": "fm-vps",
+      "title": "Publish the status page data",
+      "project": "lifekit-stack",
+      "pr_url": "https://github.com/lifekit-hq/lifekit-stack/pull/420"
+    }
+  ],
+  "holds": [
+    {
+      "id": "vault-minimum-set",
+      "home_id": "fm-vps",
+      "title": "Vault minimum set",
+      "restart": {
+        "kind": "captain_word"
+      }
+    },
+    {
+      "id": "bs-dryrun-throwaway",
+      "home_id": "fm-vps",
+      "title": "Dry run on a throwaway sheet",
+      "restart": {
+        "kind": "event",
+        "text": "When the sheet API key is issued"
+      }
+    }
+  ],
+  "queued": [
+    {
+      "id": "pc-capacity",
+      "home_id": "fm-vps",
+      "title": "Publish the PC capacity",
+      "repo": "lifekit-stack",
+      "priority": 1
+    }
+  ],
+  "counts": {
+    "holds": 3
+  },
+  "status_page": {
+    "schema": "fleet-status-page.v1",
+    "generated_epoch": 1000030,
+    "records": [
+      {
+        "id": "living-status-page",
+        "home_id": "fm-vps",
+        "title": "Living status page on the landing",
+        "state": "in_flight",
+        "repo": "lifekit-dashboard",
+        "kind": "ship",
+        "priority": 1,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": null,
+        "stalled": {
+          "since": 222400,
+          "threshold": 604800,
+          "owner": "dev"
+        }
+      },
+      {
+        "id": "records-review-exec",
+        "home_id": "firstmate",
+        "title": "Records review",
+        "state": "in_flight",
+        "repo": "memory",
+        "kind": "scout",
+        "priority": null,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": null
+      },
+      {
+        "id": "pc-capacity",
+        "home_id": "fm-vps",
+        "title": "Publish the PC capacity",
+        "state": "queued",
+        "repo": "lifekit-stack",
+        "kind": "ship",
+        "priority": 1,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": null
+      },
+      {
+        "id": "intake-owner-page",
+        "home_id": "fm-vps",
+        "title": "Write the intake owner page",
+        "state": "queued",
+        "repo": "memory",
+        "kind": "ship",
+        "priority": 2,
+        "blocked": true,
+        "closed": null,
+        "pr_url": null,
+        "hold": null
+      },
+      {
+        "id": "repo-required",
+        "home_id": "firstmate",
+        "title": "Require repo on every record",
+        "state": "queued",
+        "repo": null,
+        "kind": "ship",
+        "priority": null,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": null
+      },
+      {
+        "id": "vault-minimum-set",
+        "home_id": "fm-vps",
+        "title": "Vault minimum set",
+        "state": "held",
+        "repo": "memory",
+        "kind": "call",
+        "priority": null,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": {
+          "kind": "captain",
+          "owner": "captain",
+          "until": "2026-11-02",
+          "reason": "Cut PLAN.md and keep the snapshot?"
+        }
+      },
+      {
+        "id": "bs-dryrun-throwaway",
+        "home_id": "fm-vps",
+        "title": "Dry run on a throwaway sheet",
+        "state": "held",
+        "repo": null,
+        "kind": "ship",
+        "priority": null,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": {
+          "kind": "external",
+          "owner": "external",
+          "until": null,
+          "reason": "When the sheet API key is issued"
+        }
+      },
+      {
+        "id": "weekly-scout",
+        "home_id": "firstmate",
+        "title": "Weekly ecosystem scout",
+        "state": "held",
+        "repo": "lifekit-stack",
+        "kind": "scout",
+        "priority": null,
+        "blocked": false,
+        "closed": null,
+        "pr_url": null,
+        "hold": {
+          "kind": "parked",
+          "owner": "firstmate",
+          "until": "2026-11-03",
+          "reason": null
+        }
+      },
+      {
+        "id": "fleet-status-data",
+        "home_id": "fm-vps",
+        "title": "Publish the status page data",
+        "state": "done",
+        "repo": "lifekit-stack",
+        "kind": "ship",
+        "priority": null,
+        "blocked": false,
+        "closed": "2026-10-27",
+        "pr_url": "https://github.com/lifekit-hq/lifekit-stack/pull/420",
+        "hold": null
+      }
+    ],
+    "projects": [
+      {
+        "repo": "lifekit-stack",
+        "name": "lifekit-stack",
+        "github": "lifekit-hq/lifekit-stack",
+        "in_flight": 0,
+        "queued": 1,
+        "held": 1,
+        "last_landed": {
+          "id": "fleet-status-data",
+          "home_id": "fm-vps",
+          "title": "Publish the status page data",
+          "closed": "2026-10-27",
+          "pr_url": "https://github.com/lifekit-hq/lifekit-stack/pull/420"
+        },
+        "open_prs": 2,
+        "open_prs_as_of": 999900,
+        "plan_url": "https://github.com/example-owner/memory/blob/main/projects/lifekit-stack/plan.md"
+      },
+      {
+        "repo": "memory",
+        "name": "memory",
+        "github": "example-owner/memory",
+        "in_flight": 1,
+        "queued": 1,
+        "held": 1,
+        "last_landed": null,
+        "open_prs": 0,
+        "open_prs_as_of": 999900,
+        "plan_url": null
+      },
+      {
+        "repo": "lifekit-dashboard",
+        "name": "lifekit-dashboard",
+        "github": "lifekit-hq/lifekit-dashboard",
+        "in_flight": 1,
+        "queued": 0,
+        "held": 0,
+        "last_landed": null,
+        "open_prs": null,
+        "open_prs_as_of": null,
+        "plan_url": "https://github.com/example-owner/memory/blob/main/projects/lifekit-dashboard/plan.md"
+      },
+      {
+        "repo": null,
+        "name": "no project",
+        "github": null,
+        "in_flight": 0,
+        "queued": 1,
+        "held": 1,
+        "last_landed": null,
+        "open_prs": null,
+        "open_prs_as_of": null,
+        "plan_url": null
+      }
+    ],
+    "queue": {
+      "count": 3,
+      "held": 3,
+      "top": [
+        {
+          "id": "pc-capacity",
+          "home_id": "fm-vps",
+          "title": "Publish the PC capacity",
+          "repo": "lifekit-stack",
+          "priority": 1,
+          "blocked": false
+        },
+        {
+          "id": "intake-owner-page",
+          "home_id": "fm-vps",
+          "title": "Write the intake owner page",
+          "repo": "memory",
+          "priority": 2,
+          "blocked": true
+        },
+        {
+          "id": "repo-required",
+          "home_id": "firstmate",
+          "title": "Require repo on every record",
+          "repo": null,
+          "priority": null,
+          "blocked": false
+        }
+      ],
+      "throughput": {
+        "days": 7,
+        "from": "2026-10-20",
+        "to": "2026-10-26",
+        "days_with_data": 7,
+        "merged_prs": 14,
+        "runs": 20
+      }
+    },
+    "intake": {
+      "waiting": 2,
+      "running": 1,
+      "done_24h": 5,
+      "failed_24h": 0
+    },
+    "how_it_works": [
+      {
+        "id": "intake",
+        "title": "Reel and video intake",
+        "url": null
+      },
+      {
+        "id": "queue-to-merge",
+        "title": "A task from queue to merge",
+        "url": "https://github.com/example-owner/memory/blob/main/workflows/queue-to-merge.md"
+      },
+      {
+        "id": "monday-loop",
+        "title": "The Monday loop",
+        "url": null
+      }
+    ],
+    "follow_ups": [
+      "owner page for reel and video intake",
+      "owner page for the monday loop"
+    ],
+    "errors": [],
+    "stalled": [
+      {
+        "owner": "dev",
+        "count": 1,
+        "items": [
+          {
+            "id": "lifekit-dashboard#101",
+            "home_id": "fm-vps",
+            "title": "Old issue that nobody touched",
+            "url": "https://github.com/lifekit-hq/lifekit-dashboard/issues/101",
+            "source": "issue",
+            "since": 222400,
+            "threshold": 604800
+          }
+        ]
+      },
+      {
+        "owner": "ops",
+        "count": 2,
+        "items": [
+          {
+            "id": "job-4821",
+            "home_id": "fm-vps",
+            "title": "Intake job out of attempts",
+            "url": null,
+            "source": "job",
+            "since": 892000,
+            "threshold": 86400
+          },
+          {
+            "id": "thread-77",
+            "home_id": "fm-vps",
+            "title": "Thread with the finance agent",
+            "url": null,
+            "source": "thread",
+            "since": null,
+            "threshold": null,
+            "note": "Thread records are not reachable, so its age is unknown"
+          }
+        ]
+      },
+      {
+        "owner": "firstmate",
+        "count": 1,
+        "items": [
+          {
+            "id": "records-review-exec",
+            "home_id": "firstmate",
+            "title": "Records review with a rather long title that has to wrap on a 320 pixel phone without any sideways scroll",
+            "url": null,
+            "source": "backlog",
+            "since": 784000,
+            "threshold": 172800
+          }
+        ]
+      }
+    ]
+  }
+}

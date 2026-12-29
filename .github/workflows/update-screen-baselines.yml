@@ -1,0 +1,33 @@
+name: Update screen baselines
+
+# The one step that rewrites this app's screen baselines (lifekit-common docs/SCREEN-BASELINES.md).
+# It renders them on the CI runner — the machine the `screens` gate compares on — commits the
+# changed images to the branch, starts CI on it and posts the before and after images on the
+# branch's pull request. It never runs on main and never on a fork's branch. A baseline committed
+# from any other machine would be that machine's anti-aliasing, so this is the only way they change.
+#
+# `workflow_dispatch` shows up in the Actions tab only once this file is on main, so the
+# `update-baselines` label is how the first baselines land, from the pull request that adds this file.
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: write
+  actions: write
+  pull-requests: write
+  packages: read
+
+jobs:
+  render:
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'update-baselines'
+    # Called at the lifekit-common tag this app's @lifekit-hq/* packages are on, and the report
+    # action is taken from the same tag.
+    uses: lifekit-hq/lifekit-common/.github/workflows/screen-baselines.yml@v5.3.0
+    with:
+      lifekit-common-ref: v5.3.0
+      working-directory: frontend
+      build-command: npm run build
+      command: npm run test:screens:update
+      baselines: frontend/e2e/screens

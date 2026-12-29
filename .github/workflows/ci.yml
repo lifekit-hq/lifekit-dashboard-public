@@ -1,0 +1,163 @@
+name: CI
+
+# Gates every PR and main push — no soft-fail (repo gold standard §6).
+# Jobs run on GitHub-hosted runners only.
+# Toolchains come from setup actions, so no runner needs host-installed tools.
+# The `screens` job is the exception and pins ubuntu-latest: it compares pixel
+# baselines, which are only ever rendered on that image (#207).
+# The rest of the Playwright behaviour suite is deliberately NOT here — it is
+# part of the local/agent verify gate (see AGENTS.md divergences).
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  # Called by weekly-release.yml to gate the release PR (#103). Release Please opens
+  # that PR with GITHUB_TOKEN, so its pull_request run of this workflow never gets
+  # any jobs; Weekly Release runs these jobs on the PR head commit itself instead.
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit to check out and test (blank = the triggering ref)
+        type: string
+        default: ""
+
+jobs:
+  backend:
+    name: Backend — test + format check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test (xUnit)
+        run: dotnet test --verbosity minimal
+      - name: Format check
+        run: dotnet format LifekitDashboard.sln --verify-no-changes
+
+  frontend:
+    name: Frontend — lint + test + build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Lint (ng lint)
+        run: npm run lint
+        # The drift check reads the latest @lifekit-hq/tokens release from
+        # GitHub Packages (`npm view`), which needs the same token as npm ci.
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Test (ng test, vitest runner)
+        run: npm test
+      - name: Build (ng build)
+        run: npm run build
+
+  screens:
+    name: Frontend — screen check + route scan + screen baselines
+    # The pixel baselines are the Linux x64 renders of
+    # GitHub's ubuntu-latest image, which is also what the reusable
+    # screen-baselines.yml renders them on; comparing them anywhere else diffs
+    # another renderer's anti-aliasing. The other two gates ride along so one
+    # browser install serves all three.
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      # The baseline report posts (and edits) one comment on the pull request.
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history and the head itself (not the merge commit): the
+          # baseline report diffs the branch against its merge base.
+          ref: ${{ github.event.pull_request.head.sha || inputs.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        working-directory: frontend
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Install the browser
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      # The route scan's design judge is an impeccable release asset, downloaded
+      # once and checked against the sha256 the fixture pins.
+      - name: Cache the design judge
+        uses: actions/cache@v4
+        with:
+          path: ~/.impeccable
+          key: impeccable-${{ runner.os }}-${{ hashFiles('frontend/package-lock.json') }}
+          restore-keys: impeccable-${{ runner.os }}-
+      - name: Build (ng build)
+        working-directory: frontend
+        run: npm run build
+      # The three gates report independently: one failing gate must not hide
+      # what the other two would have said about the same commit.
+      - name: Screen check (composition, every route at 390 and 1280)
+        working-directory: frontend
+        run: npx playwright test e2e/screen.spec.ts --reporter=list
+      - name: Route scan (design judge + axe, every route, light and dark)
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: npm run test:routes
+      - name: Screen baselines (pixel, every route, light and dark)
+        if: ${{ !cancelled() }}
+        working-directory: frontend
+        run: npm run test:screens
+      # The actual, expected and diff images of a failed baseline, and the
+      # frozen page a scan judged.
+      - name: Upload the failed screens
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ github.run_id }}
+          path: |
+            frontend/e2e/screens/.output
+            frontend/e2e/routes/.output
+            frontend/test-results
+          if-no-files-found: ignore
+      # On a pull request, @playwright/test 1.62.1's git info capture runs
+      # `git fetch origin <base sha> --depth=1`, which marks the base commit
+      # shallow and cuts it off from its history. The report's merge base then
+      # finds nothing (exit 1, no output) whenever the head is behind the base
+      # (#325). Fetch the history back before the report reads it.
+      - name: Restore the full history
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        run: |
+          if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+            git fetch --unshallow --no-tags --no-recurse-submodules origin
+          fi
+      # Keeps the before/after comment on the pull request in step with every
+      # push, not only with an Update screen baselines run.
+      - name: Report the changed baselines
+        if: ${{ always() && github.event_name == 'pull_request' }}
+        uses: lifekit-hq/lifekit-common/.github/actions/baseline-report@v5.3.0
+        with:
+          token: ${{ github.token }}
+          repo: ${{ github.repository }}
+          pr: ${{ github.event.pull_request.number }}
+          base: ${{ github.event.pull_request.base.sha }}
+          head: ${{ github.event.pull_request.head.sha }}

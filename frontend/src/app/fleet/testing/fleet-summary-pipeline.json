@@ -1,0 +1,131 @@
+{
+  "status_page": {
+    "schema": "fleet-status-page.v1",
+    "generated_epoch": 1000000,
+    "pipeline": [
+      {
+        "id": "idea:capture",
+        "type": "idea",
+        "stage": "capture",
+        "owner": "ops",
+        "stores": [
+          "intake-spool"
+        ],
+        "count": 0,
+        "oldest_age_s": null,
+        "threshold_s": 21600,
+        "read": true,
+        "reason": null,
+        "stalled": 0
+      },
+      {
+        "id": "ask:capture",
+        "type": "ask",
+        "stage": "capture",
+        "owner": "firstmate",
+        "stores": [
+          "fm-inbox",
+          "unrouted"
+        ],
+        "count": null,
+        "oldest_age_s": null,
+        "threshold_s": 172800,
+        "read": false,
+        "reason": "unrouted: no unrouted check run recorded",
+        "stalled": null
+      },
+      {
+        "id": "alert:capture",
+        "type": "alert",
+        "stage": "capture",
+        "owner": null,
+        "stores": [
+          "stalled-rules"
+        ],
+        "count": 3,
+        "oldest_age_s": 1637032,
+        "threshold_s": 259200,
+        "read": true,
+        "reason": null,
+        "stalled": 3
+      },
+      {
+        "id": "scout:evaluate",
+        "type": "scout",
+        "stage": "evaluate",
+        "owner": "firstmate",
+        "stores": [
+          "scout"
+        ],
+        "count": 12,
+        "oldest_age_s": 1394355,
+        "threshold_s": 86400,
+        "read": true,
+        "reason": null,
+        "stalled": 11
+      },
+      {
+        "id": "finance:evaluate",
+        "type": "finance",
+        "stage": "evaluate",
+        "owner": null,
+        "stores": [
+          "finance-db"
+        ],
+        "count": 0,
+        "oldest_age_s": null,
+        "threshold_s": null,
+        "read": true,
+        "reason": null,
+        "stalled": null
+      },
+      {
+        "id": "build:build",
+        "type": "build",
+        "stage": "build",
+        "owner": "dev",
+        "stores": [
+          "gh",
+          "backlog-dispatch",
+          "devclaw"
+        ],
+        "count": 288,
+        "oldest_age_s": 9073592,
+        "threshold_s": 172800,
+        "read": true,
+        "reason": null,
+        "stalled": 146
+      },
+      {
+        "id": "ops:build",
+        "type": "ops",
+        "stage": "build",
+        "owner": null,
+        "stores": [
+          "jobq"
+        ],
+        "count": 4,
+        "oldest_age_s": 96398,
+        "threshold_s": 86400,
+        "read": true,
+        "reason": null,
+        "stalled": 2
+      },
+      {
+        "id": "ask:learn",
+        "type": "ask",
+        "stage": "learn",
+        "owner": null,
+        "stores": [
+          "decision-measures"
+        ],
+        "count": null,
+        "oldest_age_s": null,
+        "threshold_s": null,
+        "read": false,
+        "reason": "no decision-measures adapter merged",
+        "stalled": null
+      }
+    ]
+  }
+}

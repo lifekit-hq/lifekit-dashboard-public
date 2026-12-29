@@ -1,0 +1,19 @@
+# Opt-in overlay: joins the dashboard to lifekit-stack's `identity-oidc` network so the app can
+# read Logto's signing keys (http://logto:3001/oidc/jwks) and accept the `fleet-agent` machine
+# token on /api/fleet, /api/fleet/metrics and /api/fleet/quota (docs/MACHINE-ACCESS.md).
+# deploy-dashboard.sh adds this file only when FLEET_AGENT_ISSUER resolves non-empty (as compose
+# reads the env file), so with the issuer unset the external network is never referenced and the
+# deploy is exactly what it was. The network is created by lifekit-stack's deploy.sh, which is why
+# the script checks it exists before `up`.
+#
+#   docker compose -p dashboard --env-file /srv/dashboard/.env \
+#       -f deploy/docker-compose.dashboard.yml -f deploy/docker-compose.identity.yml up -d
+
+services:
+  lifekit-dashboard:
+    networks:
+      - identity-oidc
+
+networks:
+  identity-oidc:
+    external: true

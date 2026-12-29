@@ -1,0 +1,230 @@
+{
+  "schema": "fm-secondmate-home-summary.v1",
+  "generated_epoch": 1000000,
+  "published_epoch": 1000030,
+  "valid": true,
+  "active_children": [
+    {
+      "id": "scout-a",
+      "kind": "scout",
+      "state": "working",
+      "repo": "lifekit-stack",
+      "name": "Scout: edge IdP run: 01HZZZZZZZZZZZZZZZZZZZZZZZ",
+      "doing": "harness busy",
+      "since_epoch": 999400,
+      "open_url": "https://boards.example/scout-a"
+    },
+    {
+      "id": "ship-b",
+      "kind": "ship",
+      "state": "idle",
+      "repo": "finance-sentry",
+      "name": "Ship: ledger"
+    },
+    {
+      "id": "ship-c",
+      "kind": "ship",
+      "state": "blocked",
+      "repo": "devclaw",
+      "name": "Ship: console",
+      "doing": "waiting on CI"
+    },
+    {
+      "id": "ship-d",
+      "kind": "ship",
+      "state": "needs-decision",
+      "repo": "lifekit-dashboard",
+      "name": "Ship: fleet view"
+    }
+  ],
+  "decisions_open": [
+    {
+      "id": "export-format",
+      "summary": "Pick the export format",
+      "project": "finance-sentry",
+      "board_url": "http://dashboard-host.example.ts.net:4387/session/abc",
+      "hold_age_days": 3,
+      "ask": {
+        "question": "Which export format should the ledger use?",
+        "options": [
+          {
+            "id": "csv",
+            "label": "CSV"
+          },
+          {
+            "id": "json",
+            "label": "JSON",
+            "recommended": true
+          }
+        ],
+        "free_text_allowed": true
+      }
+    },
+    {
+      "id": "d-noask",
+      "summary": "Pick the logo",
+      "hold_bucket": "live",
+      "board_url": null
+    },
+    {
+      "id": "-bad id",
+      "summary": "Unroutable item"
+    },
+    {
+      "id": "d-evil",
+      "summary": "Bad scheme",
+      "board_url": "javascript:alert(1)"
+    }
+  ],
+  "landed": [
+    {
+      "id": "l1",
+      "title": "feat(home): add the thing",
+      "project": "lifekit-dashboard",
+      "pr_url": "https://github.com/lifekit-hq/lifekit-dashboard/pull/1",
+      "completion": {
+        "date": "2026-10-01"
+      }
+    },
+    {
+      "id": "l2",
+      "title": "Scout report",
+      "report_url": "reports/l2/report.md"
+    },
+    {
+      "id": "l3",
+      "title": "No link here"
+    },
+    {
+      "id": "l4",
+      "title": "Fourth"
+    },
+    {
+      "id": "l5",
+      "title": "Fifth one"
+    }
+  ],
+  "holds": [
+    {
+      "id": "h1",
+      "title": "Wait for the proposals",
+      "restart": {
+        "kind": "proposals",
+        "text": "Needs the next batch"
+      }
+    },
+    {
+      "id": "h2",
+      "title": "Await the word",
+      "restart": {
+        "kind": "captain_word"
+      }
+    }
+  ],
+  "queued": [
+    {
+      "id": "q-dated",
+      "title": "Weekly scout",
+      "repo": "memory",
+      "hold_bucket": "dated",
+      "hold_until": "2026-10-19",
+      "hold_reason": "weekly recurrence"
+    },
+    {
+      "id": "q-blocked",
+      "title": "Migrate the shell",
+      "hold_bucket": "blocked",
+      "blocked_reason": "waits on the theme sync"
+    },
+    {
+      "id": "q-external",
+      "title": "External system hold",
+      "hold_kind": "external",
+      "hold_bucket": null,
+      "hold_reason": "waiting on external system"
+    },
+    {
+      "id": "q-live",
+      "title": "Already a call",
+      "hold_bucket": "live"
+    },
+    {
+      "id": "d-noask",
+      "title": "Same as a decision",
+      "hold_bucket": "dated",
+      "hold_until": "2026-10-20"
+    },
+    {
+      "id": "q-plain",
+      "title": "Just queued",
+      "hold_bucket": null,
+      "hold_until": "2026-11-01"
+    }
+  ],
+  "counts": {
+    "holds": 5
+  },
+  "scheduled": [
+    {
+      "kind": "timer",
+      "name": "lifekit-backup.timer",
+      "owner": null,
+      "owner_kind": "unit",
+      "schedule": "OnCalendar=daily",
+      "next_run_epoch": null,
+      "last_run_epoch": null,
+      "last_result": null,
+      "script": "scripts/backup/lifekit-backup.timer",
+      "state": "missing"
+    },
+    {
+      "kind": "timer",
+      "name": "lifekit-fleet-publisher.timer",
+      "owner": "lifekit-fleet-publisher.service",
+      "owner_kind": "unit",
+      "schedule": "OnUnitActiveSec=60",
+      "next_run_epoch": 1000120,
+      "last_run_epoch": 1000000,
+      "last_result": "success",
+      "script": "scripts/fleet-publisher/lifekit-fleet-publisher.timer",
+      "state": "live"
+    },
+    {
+      "kind": "cron",
+      "name": "ledger-sync",
+      "owner": "finance",
+      "owner_kind": "agent",
+      "schedule": "every 30min",
+      "next_run_epoch": null,
+      "last_run_epoch": null,
+      "last_result": null,
+      "script": null,
+      "state": "unknown",
+      "stale_seconds": 7200
+    },
+    {
+      "kind": "cron",
+      "name": "morning-brief",
+      "owner": "kit",
+      "owner_kind": "agent",
+      "schedule": "cron 0 7 * * * (Europe/London)",
+      "next_run_epoch": 1003660,
+      "last_run_epoch": 990000,
+      "last_result": "error",
+      "script": "scripts/ensure-kit-cron.sh",
+      "state": "live"
+    },
+    {
+      "kind": "cron",
+      "name": "weekly-digest",
+      "owner": "kit",
+      "owner_kind": "agent",
+      "schedule": "cron 0 9 * * 1 (Europe/London)",
+      "next_run_epoch": null,
+      "last_run_epoch": 400000,
+      "last_result": "ok",
+      "script": null,
+      "state": "disabled"
+    }
+  ]
+}

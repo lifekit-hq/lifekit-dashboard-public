@@ -1,0 +1,7 @@
+{
+  "extends": "@lifekit-hq/config/tsconfig.base.json",
+  "compilerOptions": {
+    "resolveJsonModule": true,
+    "types": ["node", "vitest/globals"]
+  }
+}

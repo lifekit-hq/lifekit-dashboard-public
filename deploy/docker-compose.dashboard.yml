@@ -1,0 +1,119 @@
+# lifekit-dashboard's OWN compose project — brings the dashboard up
+# independently of the OpenClaw/lifekit-stack project (ecosystem decoupling;
+# same template as devclaw spec 005). Run it as its own project:
+#
+#   docker compose -p dashboard --env-file /srv/dashboard/.env \
+#       -f deploy/docker-compose.dashboard.yml up -d
+#
+# The image is pulled by tag from ghcr.io (built + pushed by this repo's
+# .github/workflows/deploy.yml). No `build:` here — deploy pulls, never builds.
+#
+# The app is a static links page plus the fleet view and its web push. One
+# host mount, the fleet publisher's output directory, read-only; one named
+# volume, the push subscriptions and per-user preferences (SQLite). Its secrets are its own VAPID key
+# pair in /srv/dashboard/.env (no keys = push off) and the read-only relay key
+# mount for the proposal box (no key = "relay not configured"), plus the People page's
+# shared secret (PEOPLE_SERVE_SECRET, unset = page off). It joins the
+# lifekit-shared docker network so the box Prometheus can scrape
+# lifekit-dashboard:8080/metrics, and, only with that secret set, the lifekit-people network
+# (docker-compose.people.yml, added by the deploy script) to reach people-serve, and, only with
+# FLEET_AGENT_ISSUER set, the identity-oidc network (docker-compose.identity.yml, likewise) to
+# read Logto's keys for the fleet-agent machine token.
+
+services:
+  lifekit-dashboard:
+    # Static links page to the box's product surfaces.
+    image: ${DASHBOARD_IMAGE:-ghcr.io/lifekit-hq/lifekit-dashboard:latest}
+    restart: on-failure:5
+    # Platform contract declaration (lifekit-stack docs/platform-contract.md;
+    # scripts/platform-contract.py is the label reference). The deploy runs
+    # that checker on this declaration before `up` and on the container after.
+    labels:
+      lifekit.contract: "v1"
+      lifekit.contract.port: "8080"
+      lifekit.contract.health: /healthz
+      lifekit.contract.ready: /readyz
+      lifekit.contract.metrics: /metrics
+      # Reached through the box's edge (tailscale serve today, Traefik later),
+      # never a public bind; the loopback port below is that edge's upstream.
+      lifekit.contract.ingress: edge
+      lifekit.contract.service: lifekit-dashboard
+    logging:
+      driver: json-file
+      options:
+        max-size: '50m'
+        max-file: '3'
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          pids: 256
+    environment:
+      ASPNETCORE_URLS: http://+:8080
+      TZ: ${OPENCLAW_TZ:-UTC}
+      # Web push (see deploy/.env.example). All three set = push on; any
+      # unset = off and the page runs without it.
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      # The edge's proof for the relay note (empty = relay closed with 503).
+      RELAY_EDGE_PROOF: ${RELAY_EDGE_PROOF:-}
+      # The People page's service (lifekit-stack people-serve). Empty secret = the page says
+      # "People service not enabled"; a non-empty one makes deploy-dashboard.sh also join the
+      # lifekit-people network (docker-compose.people.yml). URL empty = http://people-serve:8095.
+      PEOPLE_SERVE_SECRET: ${PEOPLE_SERVE_SECRET:-}
+      PEOPLE_SERVE_URL: ${PEOPLE_SERVE_URL:-}
+      # The fleet-agent machine token on the three fleet read endpoints (docs/MACHINE-ACCESS.md).
+      # Empty issuer = every bearer refused (401) and the deploy leaves identity-oidc alone; a
+      # non-empty one makes deploy-dashboard.sh also join that network (docker-compose.identity.yml)
+      # so the app reads Logto's keys. Audience and key URL empty = the app's defaults
+      # (https://fleet.lifekit.internal/api, http://logto:3001/oidc/jwks). None is a secret.
+      FLEET_AGENT_ISSUER: ${FLEET_AGENT_ISSUER:-}
+      FLEET_AGENT_AUDIENCE: ${FLEET_AGENT_AUDIENCE:-}
+      FLEET_AGENT_JWKS_URL: ${FLEET_AGENT_JWKS_URL:-}
+    # The fleet publisher's summary directory, read-only. The publisher was
+    # retired (lifekit-stack PR #1156), so the page shows its missing-file
+    # state; the directory is mounted as a whole so the
+    # publisher's atomic replace of home-summary.json is always seen.
+    volumes:
+      - /var/lib/lifekit-fleet:/var/lib/lifekit-fleet:ro
+      # Push subscriptions (push.db): the one writable path under read_only.
+      - dashboard-push:/var/lib/lifekit-dashboard
+      # The proposal box's own relay key (id_ed25519 + pinned known_hosts),
+      # read-only. Absent key = the box answers "relay not configured".
+      - ${LIFEKIT_SECRETS_DIR:-/srv/lifekit-secrets}/dashboard-relay:/run/lifekit/dashboard-relay:ro
+    # Non-root: the image's built-in app user (see Dockerfile `USER $APP_UID`).
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    tmpfs:
+      - /tmp
+    # Loopback-only — external exposure is the operator's problem (SSH tunnel
+    # or tailscale serve), never a public bind.
+    ports:
+      - "127.0.0.1:${LIFEKIT_DASHBOARD_PORT:-18790}:8080"
+    networks:
+      - lifekit-shared
+    # Liveness = GET /healthz answers 200 (the runtime image has bash but no
+    # curl, so the request goes over bash's /dev/tcp).
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - 'exec 3<>/dev/tcp/127.0.0.1/8080; printf "GET /healthz HTTP/1.0\r\nHost: 127.0.0.1\r\n\r\n" >&3; head -n1 <&3 | grep -q " 200 "'
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+volumes:
+  # Fixed name so it survives a compose project rename; never pruned by deploy.
+  dashboard-push:
+    name: lifekit-dashboard-push
+
+networks:
+  lifekit-shared:
+    external: true

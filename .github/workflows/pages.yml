@@ -1,0 +1,68 @@
+name: Demo on Pages
+
+# Publishes the demo build (frontend `npm run build:demo`: the production bundle with a backend that
+# answers every read from invented data and refuses every write except the appearance save) to GitHub Pages.
+#
+# It publishes only while the repository is public. GitHub Pages on a private repository needs a
+# paid plan, and the page is meant to be a public showcase, so both jobs are skipped on a private
+# repository: nothing is built, nothing is published, and the other workflows are unaffected.
+# Turning Pages on (Settings, Pages, Source: GitHub Actions) is a separate step after the
+# repository is made public.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One publish at a time, and a newer push never cancels one that is already uploading.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build the demo
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # The script moves the manifest under the base and makes 404.html the app's own page: Pages
+      # answers an unknown path with 404.html, so a deep link such as /decisions/... reaches the
+      # router.
+      - name: Build the demo bundle under the repository's Pages path
+        run: |
+          npm run build:demo -- --base-href "/${{ github.event.repository.name }}/"
+          node scripts/demo-pages.mjs "/${{ github.event.repository.name }}/"
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist-demo
+
+  deploy:
+    name: Publish to Pages
+    needs: build
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

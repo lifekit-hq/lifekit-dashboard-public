@@ -1,0 +1,51 @@
+{
+  "schema": "fm-secondmate-home-summary.v1",
+  "generated_epoch": 1000000,
+  "published_epoch": 1000030,
+  "valid": false,
+  "reason": "firstmate: ledger unreadable",
+  "homes": [
+    { "id": "fm-vps", "path": "/homes/fm-vps", "published": true, "valid": true, "reason": null, "generated_epoch": 1000010, "state": "running", "counts": { "holds": 1 } },
+    { "id": "firstmate", "path": "/homes/firstmate", "published": true, "valid": false, "reason": "ledger unreadable", "generated_epoch": 1000000, "state": "running", "counts": { "holds": 1 } }
+  ],
+  "active_children": [
+    { "id": "t1", "home_id": "fm-vps", "state": "working", "repo": "lifekit-stack", "name": "Ship: edge IdP", "since_epoch": 999400 },
+    { "id": "t1", "home_id": "firstmate", "state": "working", "repo": "finance-sentry", "name": "Scout: ledger export", "since_epoch": 999400 }
+  ],
+  "decisions_open": [
+    {
+      "id": "export-format",
+      "home_id": "fm-vps",
+      "summary": "Pick the export format",
+      "project": "finance-sentry",
+      "board_url": "https://boards.example/vps",
+      "ask": {
+        "question": "Which export format should the ledger use?",
+        "options": [{ "id": "csv", "label": "CSV" }, { "id": "json", "label": "JSON", "recommended": true }],
+        "free_text_allowed": true
+      }
+    },
+    {
+      "id": "export-format",
+      "home_id": "firstmate",
+      "summary": "Pick the report format",
+      "project": "lifekit-stack",
+      "board_url": "https://boards.example/main",
+      "ask": {
+        "question": "Which format should the weekly report use?",
+        "options": [{ "id": "md", "label": "Markdown", "recommended": true }, { "id": "html", "label": "HTML" }],
+        "free_text_allowed": false
+      }
+    },
+    { "id": "rename", "home_id": "firstmate", "summary": "Rename the repo" }
+  ],
+  "landed": [
+    { "id": "l1", "home_id": "fm-vps", "title": "feat(home): add the thing", "project": "lifekit-dashboard", "pr_url": "https://github.com/lifekit-hq/lifekit-dashboard/pull/1" },
+    { "id": "l1", "home_id": "firstmate", "title": "Scout report", "report_url": null }
+  ],
+  "holds": [
+    { "id": "h1", "home_id": "fm-vps", "title": "Wait for the proposals", "restart": { "kind": "proposals" } },
+    { "id": "h1", "home_id": "firstmate", "title": "Await the word", "restart": { "kind": "captain_word" } }
+  ],
+  "counts": { "holds": 2 }
+}

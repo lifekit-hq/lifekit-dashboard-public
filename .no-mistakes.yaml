@@ -1,0 +1,56 @@
+# Per-repo no-mistakes configuration.
+# Schema: https://kunchenguid.github.io/no-mistakes/reference/repo-config/
+#
+# Pins the checks .github/workflows/ci.yml already runs so the pipeline's lint
+# and test steps execute declared commands instead of leaving the choice to the
+# worker agent. Each value is one shell string run via `sh -c` from the repo
+# root of an isolated run worktree. The daemon reads this file from the default
+# branch (origin/main), never from the pushed SHA.
+#
+# Not declared on purpose: the Playwright suites (the behaviour e2e is a
+# local-only verify gate, not a CI gate; the screen check, route scan and pixel
+# baselines are CI's `screens` job, which needs the ubuntu-latest renderer - see
+# docs/DEVCLAW.md) and `format` (that key is a file-rewriting step;
+# `dotnet format --verify-no-changes` is a check, so it lives under lint).
+#
+# The pipeline host has no `dotnet` on PATH, so the .NET half runs the way
+# finance-sentry's does: directly when `dotnet` is on PATH, otherwise inside the
+# mcr.microsoft.com/dotnet/sdk:10.0 image with the repo mounted, host
+# networking, the caller's uid/gid and --memory 2g (--memory-swap unset, so
+# Docker's default swap equal to the limit applies). The compiler server is
+# switched off (-p:UseSharedCompilation=false) and workstation GC is forced to
+# keep the container inside its cap.
+commands:
+  # Mirrors the CI frontend job's `npm ci`; dotnet restores itself under test.
+  prepare: 'cd frontend && npm ci'
+  # CI backend "Format check" + CI frontend "Lint (ng lint)".
+  lint: |-
+    set -e
+    dn='cd backend && dotnet format LifekitDashboard.sln --verify-no-changes'
+    if command -v dotnet >/dev/null 2>&1; then
+      sh -c "$dn"
+    else
+      docker run --rm --memory 2g --network host -u "$(id -u):$(id -g)" \
+        -e HOME=/tmp -e DOTNET_CLI_HOME=/tmp -e DOTNET_NOLOGO=1 -e DOTNET_gcServer=0 \
+        -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 sh -c "$dn"
+    fi
+    cd frontend && npm run lint
+  # CI backend "Test (xUnit)" + CI frontend "Test (ng test, vitest runner)" + "Build (ng build)".
+  test: |-
+    set -e
+    dn='cd backend && dotnet test --verbosity minimal -p:UseSharedCompilation=false'
+    if command -v dotnet >/dev/null 2>&1; then
+      sh -c "$dn"
+    else
+      docker run --rm --memory 2g --network host -u "$(id -u):$(id -g)" \
+        -e HOME=/tmp -e DOTNET_CLI_HOME=/tmp -e DOTNET_NOLOGO=1 -e DOTNET_gcServer=0 \
+        -v "$PWD":/src -w /src mcr.microsoft.com/dotnet/sdk:10.0 sh -c "$dn"
+    fi
+    cd frontend && npm test && npm run build
+
+# Review rules: block only on what would break; style, naming and wording are not findings.
+review:
+  path_instructions:
+    - path: "**"
+      instructions: |
+        Block only on what would break: wrong behavior, a broken contract, money or data loss, a security gap, or changed behavior with no test. Do not raise style, naming, wording or cleanup findings. Every finding names file:line, the input that fails and what goes wrong. If nothing blocks, say so plainly.

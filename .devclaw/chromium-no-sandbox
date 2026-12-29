@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# The impeccable design judge (the route scan) launches a Chromium of its own. The agent session
+# host is a container whose kernel namespaces it cannot use, so that launch dies with "No usable
+# sandbox!"; lifekit-common's ROUTE-SCAN.md names this wrapper as the supported escape hatch
+# (IMPECCABLE_BROWSER). GitHub's ubuntu-latest runner needs none of this, so CI does not set it —
+# the only difference is the sandbox, never how a page is rendered or judged.
+#
+# IMPECCABLE_CHROMIUM is the real executable: `.devclaw/verify` takes it from the Playwright
+# install so this script never pins a path.
+set -euo pipefail
+exec "${IMPECCABLE_CHROMIUM:?IMPECCABLE_CHROMIUM must name the Chromium executable}" \
+  --no-sandbox --disable-setuid-sandbox "$@"

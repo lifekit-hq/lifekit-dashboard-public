@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Lifekit</title>
+    <base href="/" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f2f3f8" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e0f13" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <!-- theme-init:start - generated from @lifekit-hq/tokens by lifekit-theme-sync; do not edit. -->
+    <!-- prettier-ignore -->
+    <script>// Apply the stored/OS theme, the stored design preset and the stored seed colour before first paint so pages never flash.
+(function () {
+  var root = document.documentElement;
+  var theme = 'light';
+  try {
+    var stored = localStorage.getItem('cmn-theme');
+    if (stored === 'dark' || stored === 'light') theme = stored;
+    else if (window.matchMedia('(prefers-color-scheme: dark)').matches) theme = 'dark';
+  } catch (e) {}
+  root.setAttribute('data-theme', theme);
+  try {
+    var preset = localStorage.getItem('cmn-preset');
+    if (preset === 'lifekit') root.removeAttribute('data-preset');
+    else if (preset && /^[a-z][a-z0-9-]*$/.test(preset)) root.setAttribute('data-preset', preset);
+  } catch (e) {}
+  try {
+    var seed = JSON.parse(localStorage.getItem('cmn-theme-seed'));
+    if (!seed || seed.v !== 1 || !seed.css) return;
+    var more = window.matchMedia('(prefers-contrast: more)').matches;
+    var tokens = seed.css[more ? theme + '-more' : theme] || {};
+    for (var name in tokens) {
+      if (/^--color-[a-z0-9-]+$/.test(name) && /^#[0-9a-f]{6}$/i.test(tokens[name]))
+        root.style.setProperty(name, tokens[name]);
+    }
+  } catch (e) {}
+})();
+</script>
+    <!-- theme-init:end -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <!-- No apple-mobile-web-app-status-bar-style: on current iOS a Home Screen icon added under black-translucent gets a viewport a status bar's height short of the screen's bottom edge, so the tab bar floats above an empty band (WebKit bugs 313800 and 336512). -->
+  </head>
+  <body>
+    <lkd-root></lkd-root>
+  </body>
+</html>

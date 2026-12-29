@@ -1,0 +1,26 @@
+name: Release Please
+
+# Maintains the release PR (version bump + CHANGELOG) via the lifekit-hq/.github
+# reusable template, on the release-bot app token so the release PR gets real CI
+# on its head commit (a GITHUB_TOKEN push fires no required-check workflows).
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    # GitHub-hosted runner: the repository is public, so no self-hosted runner takes its jobs.
+    permissions:
+      contents: write
+      pull-requests: write
+    uses: lifekit-hq/.github/.github/workflows/release-please.yml@v1
+    with:
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      runner: '["ubuntu-latest"]'
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

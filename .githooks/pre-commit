@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Pre-commit gate — mirrors the fast CI gates locally (repo gold standard §7).
+# Enable once per clone: git config core.hooksPath .githooks
+# Full gates (tests, build, e2e) run in CI and the verify gate — see AGENTS.md.
+set -eu
+cd "$(git rev-parse --show-toplevel)"
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+if printf '%s\n' "$staged" | grep -q '^backend/'; then
+  if command -v dotnet >/dev/null 2>&1; then
+    echo "pre-commit: dotnet format --verify-no-changes (backend)"
+    (cd backend && dotnet format LifekitDashboard.sln --verify-no-changes)
+  else
+    echo "pre-commit: backend files staged but no dotnet SDK on PATH." >&2
+    echo "Run 'dotnet format --verify-no-changes' in the sdk:10.0 container, or bypass with --no-verify (CI still gates)." >&2
+    exit 1
+  fi
+fi
+
+if printf '%s\n' "$staged" | grep -q '^frontend/'; then
+  if command -v npm >/dev/null 2>&1; then
+    echo "pre-commit: ng lint (frontend)"
+    (cd frontend && npm run --silent lint)
+  else
+    echo "pre-commit: frontend files staged but no npm on PATH." >&2
+    echo "Install Node 22+, or bypass with --no-verify (CI still gates)." >&2
+    exit 1
+  fi
+fi
+
+echo "pre-commit: ok"

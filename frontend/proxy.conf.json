@@ -1,0 +1,4 @@
+{
+  "/api": {"target": "http://127.0.0.1:18800", "secure": false},
+  "/oauth2": {"target": "http://127.0.0.1:18800", "secure": false}
+}

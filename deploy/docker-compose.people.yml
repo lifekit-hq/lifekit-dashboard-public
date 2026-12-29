@@ -1,0 +1,18 @@
+# Opt-in overlay: joins the dashboard to lifekit-stack's `lifekit-people` network so the People
+# page can reach people-serve (http://people-serve:8095). deploy-dashboard.sh adds this file only
+# when PEOPLE_SERVE_SECRET resolves non-empty (as compose reads the env file). The network is created by lifekit-stack
+# when its people-serve is started (`--profile people up`, the owner's step); an external network
+# that does not exist yet fails `up`, which is why this is not in the base file: with people-serve
+# off, nothing here is read and a deploy cannot break on it.
+#
+#   docker compose -p dashboard --env-file /srv/dashboard/.env \
+#       -f deploy/docker-compose.dashboard.yml -f deploy/docker-compose.people.yml up -d
+
+services:
+  lifekit-dashboard:
+    networks:
+      - lifekit-people
+
+networks:
+  lifekit-people:
+    external: true
