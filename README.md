@@ -2,7 +2,7 @@
 
 **One screen for a personal AI fleet: what is running, what needs you, and how much quota is left.**
 
-[![status](https://img.shields.io/badge/status-archived-lightgrey)](#status)
+[![status](https://img.shields.io/badge/status-finished-brightgreen)](#status)
 [![.NET](https://img.shields.io/badge/.NET-10-512bd4)](backend)
 [![Angular](https://img.shields.io/badge/Angular-21-dd0031)](frontend)
 [![tests](https://img.shields.io/badge/tests-xUnit%20%2B%20unit%20%2B%20Playwright-brightgreen)](#engineering)
@@ -118,7 +118,7 @@ and the verify gate and CI decided what merged. The agent workflow is in the rep
 
 ## Status
 
-**Archived in December 2026.** The dashboard ran a fleet of coding agents across three machines
+**Finished in December 2026.** The dashboard ran a fleet of coding agents across three machines
 from May to December. Its views now live in the desktop app those agents moved to. This is the
 finished version, and it is read-only. Single-user by design.
 
